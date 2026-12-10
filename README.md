@@ -1,5 +1,7 @@
 # Azure Hub-Spoke Network with Firewall and Segmentation (Terraform)
 
+[![CI](https://github.com/zawmyothet/azure-hub-spoke-terraform/actions/workflows/ci.yml/badge.svg)](https://github.com/zawmyothet/azure-hub-spoke-terraform/actions/workflows/ci.yml)
+
 A secure Azure landing-zone network built with Terraform: a central **hub** with **Azure Firewall**, and **prod / nonprod spokes** split into web, app and db tiers. All traffic between spokes and to the internet is forced through the firewall; traffic between tiers is controlled by NSGs. Every change is checked by CI (format, validate, lint, security scan) and by a custom **policy-as-code** test that fails the build if segmentation is broken.
 
 It is built the way a regulated enterprise (for example a bank) would expect a network change to be built: default-deny, least privilege, central inspection, full logging, and automated checks before anything reaches production.
@@ -99,6 +101,9 @@ It fails if any spoke subnet is missing an NSG or route table, if the default ro
 Prerequisites: Azure subscription, [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), Terraform ≥ 1.6, Python 3.
 
 ```bash
+git clone https://github.com/zawmyothet/azure-hub-spoke-terraform.git
+cd azure-hub-spoke-terraform
+
 az login
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 

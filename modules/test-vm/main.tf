@@ -62,6 +62,13 @@ resource "azurerm_linux_virtual_machine" "this" {
     storage_account_type = "Standard_LRS"
   }
 
+  lifecycle {
+    precondition {
+      condition     = length(trimspace(var.admin_ssh_public_key)) > 0
+      error_message = "Set admin_ssh_public_key in terraform.tfvars when deploy_test_vms = true."
+    }
+  }
+
   source_image_reference {
     publisher = "Canonical"
     offer     = "ubuntu-24_04-lts"
