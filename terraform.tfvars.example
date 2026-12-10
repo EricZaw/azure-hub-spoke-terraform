@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust. terraform.tfvars is git-ignored.
+
+location     = "southeastasia"
+prefix       = "hubspoke"
+firewall_sku = "Basic" # Basic keeps lab cost low; use Standard for threat-intel deny mode
+
+# Set to true only while testing, then destroy.
+deploy_test_vms      = false
+admin_ssh_public_key = "" # e.g. file contents of ~/.ssh/id_ed25519.pub

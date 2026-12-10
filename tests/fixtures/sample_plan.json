@@ -1,0 +1,570 @@
+{
+ "format_version": "1.2",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_firewall_policy_rule_collection_group.segmentation",
+     "type": "azurerm_firewall_policy_rule_collection_group",
+     "name": "segmentation",
+     "values": {
+      "network_rule_collection": [
+       {
+        "name": "deny-nonprod-to-prod",
+        "action": "Deny",
+        "priority": 100
+       },
+       {
+        "name": "allow-management",
+        "action": "Allow",
+        "priority": 200
+       }
+      ]
+     }
+    }
+   ],
+   "child_modules": [
+    {
+     "address": "module.spoke[\"prod\"]",
+     "resources": [
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet.this[\"web\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "web",
+       "values": {
+        "address_prefixes": [
+         "10.1.1.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_network_security_group.this[\"web\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "web",
+       "values": {
+        "name": "nsg-hubspoke-prod-web",
+        "security_rule": [
+         {
+          "name": "allow-https-from-hub",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.0.0/16",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "443"
+          ],
+          "destination_address_prefix": "10.1.1.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.1.1.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_network_security_group_association.this[\"web\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "web",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_route_table_association.this[\"web\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "web",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet.this[\"app\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "app",
+       "values": {
+        "address_prefixes": [
+         "10.1.2.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_network_security_group.this[\"app\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "app",
+       "values": {
+        "name": "nsg-hubspoke-prod-app",
+        "security_rule": [
+         {
+          "name": "allow-app-from-web",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.1.1.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "8443"
+          ],
+          "destination_address_prefix": "10.1.2.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.1.2.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_network_security_group_association.this[\"app\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "app",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_route_table_association.this[\"app\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "app",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet.this[\"db\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "db",
+       "values": {
+        "address_prefixes": [
+         "10.1.3.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_network_security_group.this[\"db\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "db",
+       "values": {
+        "name": "nsg-hubspoke-prod-db",
+        "security_rule": [
+         {
+          "name": "allow-sql-from-app",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.1.2.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "1433",
+           "5432"
+          ],
+          "destination_address_prefix": "10.1.3.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.1.3.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_network_security_group_association.this[\"db\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "db",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_subnet_route_table_association.this[\"db\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "db",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_route_table.this",
+       "type": "azurerm_route_table",
+       "name": "this",
+       "values": {
+        "bgp_route_propagation_enabled": false,
+        "route": [
+         {
+          "name": "default-via-firewall",
+          "address_prefix": "0.0.0.0/0",
+          "next_hop_type": "VirtualAppliance"
+         },
+         {
+          "name": "hub-mgmt-via-firewall",
+          "address_prefix": "10.0.3.0/24",
+          "next_hop_type": "VirtualAppliance"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_virtual_network_peering.spoke_to_hub",
+       "type": "azurerm_virtual_network_peering",
+       "name": "spoke_to_hub",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"prod\"].azurerm_virtual_network_peering.hub_to_spoke",
+       "type": "azurerm_virtual_network_peering",
+       "name": "hub_to_spoke",
+       "values": {}
+      }
+     ]
+    },
+    {
+     "address": "module.spoke[\"nonprod\"]",
+     "resources": [
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet.this[\"web\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "web",
+       "values": {
+        "address_prefixes": [
+         "10.2.1.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_network_security_group.this[\"web\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "web",
+       "values": {
+        "name": "nsg-hubspoke-nonprod-web",
+        "security_rule": [
+         {
+          "name": "allow-https-from-hub",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.0.0/16",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "443"
+          ],
+          "destination_address_prefix": "10.2.1.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.2.1.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_network_security_group_association.this[\"web\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "web",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_route_table_association.this[\"web\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "web",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet.this[\"app\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "app",
+       "values": {
+        "address_prefixes": [
+         "10.2.2.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_network_security_group.this[\"app\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "app",
+       "values": {
+        "name": "nsg-hubspoke-nonprod-app",
+        "security_rule": [
+         {
+          "name": "allow-app-from-web",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.2.1.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "8443"
+          ],
+          "destination_address_prefix": "10.2.2.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.2.2.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_network_security_group_association.this[\"app\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "app",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_route_table_association.this[\"app\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "app",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet.this[\"db\"]",
+       "type": "azurerm_subnet",
+       "name": "this",
+       "index": "db",
+       "values": {
+        "address_prefixes": [
+         "10.2.3.0/24"
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_network_security_group.this[\"db\"]",
+       "type": "azurerm_network_security_group",
+       "name": "this",
+       "index": "db",
+       "values": {
+        "name": "nsg-hubspoke-nonprod-db",
+        "security_rule": [
+         {
+          "name": "allow-sql-from-app",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.2.2.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "1433",
+           "5432"
+          ],
+          "destination_address_prefix": "10.2.3.0/24"
+         },
+         {
+          "name": "allow-ssh-from-mgmt",
+          "priority": 200,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_address_prefix": "10.0.3.0/24",
+          "destination_port_range": "",
+          "destination_port_ranges": [
+           "22"
+          ],
+          "destination_address_prefix": "10.2.3.0/24"
+         },
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_network_security_group_association.this[\"db\"]",
+       "type": "azurerm_subnet_network_security_group_association",
+       "name": "this",
+       "index": "db",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_subnet_route_table_association.this[\"db\"]",
+       "type": "azurerm_subnet_route_table_association",
+       "name": "this",
+       "index": "db",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_route_table.this",
+       "type": "azurerm_route_table",
+       "name": "this",
+       "values": {
+        "bgp_route_propagation_enabled": false,
+        "route": [
+         {
+          "name": "default-via-firewall",
+          "address_prefix": "0.0.0.0/0",
+          "next_hop_type": "VirtualAppliance"
+         },
+         {
+          "name": "hub-mgmt-via-firewall",
+          "address_prefix": "10.0.3.0/24",
+          "next_hop_type": "VirtualAppliance"
+         }
+        ]
+       }
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_virtual_network_peering.spoke_to_hub",
+       "type": "azurerm_virtual_network_peering",
+       "name": "spoke_to_hub",
+       "values": {}
+      },
+      {
+       "address": "module.spoke[\"nonprod\"].azurerm_virtual_network_peering.hub_to_spoke",
+       "type": "azurerm_virtual_network_peering",
+       "name": "hub_to_spoke",
+       "values": {}
+      }
+     ]
+    },
+    {
+     "address": "module.hub",
+     "resources": [
+      {
+       "address": "module.hub.azurerm_network_security_group.mgmt",
+       "type": "azurerm_network_security_group",
+       "name": "mgmt",
+       "values": {
+        "name": "nsg-hubspoke-hub-mgmt",
+        "security_rule": [
+         {
+          "name": "deny-all-inbound",
+          "priority": 4096,
+          "direction": "Inbound",
+          "access": "Deny",
+          "protocol": "*",
+          "source_address_prefix": "*",
+          "destination_port_range": "*",
+          "destination_port_ranges": [],
+          "destination_address_prefix": "*"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
